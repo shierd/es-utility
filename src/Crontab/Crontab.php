@@ -17,6 +17,15 @@ use WonderGame\EsUtility\Task\Crontab as CrontabTemplate;
 
 class Crontab implements JobInterface
 {
+    // 启用（到点，也就是时间符合才运行）
+    const STATUS_ENABLED = 0;
+    // 禁用（不运行）
+    const STATUS_DISABLED = 1;
+    // 只运行一次（到点运行后会变成禁用）
+    const STATUS_ONCE = 2;
+    // 马上运行（1分钟后就运行，完成后会变成启用）
+    const STATUS_RUNNOW = 3;
+    
     protected $tableName = 'crontab';
 
     public function crontabRule(): string
