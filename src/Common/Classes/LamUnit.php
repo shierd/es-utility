@@ -65,8 +65,21 @@ class LamUnit
     static public function withParams(Request $request, $array = [], $merge = true, $unset = '', $extend = [])
     {
         $method = $request->getMethod();
-        $params = $method == 'GET' ? $request->getQueryParams() : $request->getParsedBody();
-        if (is_array($array)) {
+        if ($method == 'GET') {
+            $params = $request->getQueryParams();
+        } else {
+            $params = $request->getParsedBody();
+            if ( ! is_array($params)) {
+                $params = [];
+            }
+            // JSON 请求体兜底，注意 json_decode 失败返回 null
+            if ( ! $params) {
+                $json = json_decode($request->getBody()->__toString(), true);
+                $params = is_array($json) ? $json : [];
+            }
+        }
+
+        if ($params && is_array($array)) {
             if ($merge) {
                 $params = $array + $params;
             } else {
@@ -74,7 +87,7 @@ class LamUnit
             }
         }
 
-        $params = array_merge($params, $extend);
+        $params && $params = array_merge($params, $extend);
 
         if ($unset) {
             is_array($unset) or $unset = explode(',', $unset);
